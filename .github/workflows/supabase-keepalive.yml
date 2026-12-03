@@ -1,0 +1,19 @@
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    # 6時間ごとに実行（毎時0分の混雑回避のため17分にずらし）
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase DB
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          curl -fsS "${SUPABASE_URL%/}/rest/v1/steam_games?select=app_id&limit=1" \
+            -H "apikey: ${SUPABASE_KEY}"
