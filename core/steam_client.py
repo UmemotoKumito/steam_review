@@ -10,6 +10,7 @@ Note:
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -19,6 +20,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 import requests
 
 STEAM_APPDETAILS_URL = "https://store.steampowered.com/api/appdetails"
+STEAM_STORE_SEARCH_URL = "https://store.steampowered.com/api/storesearch/"
 STEAM_REVIEWS_API_URL = (
     "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/"
 )
@@ -193,6 +195,7 @@ def _call_get_app_reviews(
     review_filter: int = FILTER_RECENT,
     review_type: int = REVIEW_TYPE_ALL,
     purchase_type: int = PURCHASE_TYPE_ALL,
+    day_range: Optional[int] = None,
     max_retries: int = 3,
 ) -> Dict[str, Any]:
     """公式新API IUserReviewsService/GetAppReviews/v1/ を呼び出す.
@@ -213,6 +216,8 @@ def _call_get_app_reviews(
         "num_per_page": max(1, min(100, int(num_per_page))),
         "cursor": cursor,
     }
+    if review_filter == FILTER_HELPFUL and day_range is not None:
+        query["day_range"] = min(max(int(day_range), 1), 365)
 
     params: Dict[str, Any] = {
         "input_json": json.dumps(query, ensure_ascii=False),
@@ -329,6 +334,8 @@ def fetch_reviews(
     max_reviews: int = 1500,
     interval_sec: float = 0.5,
     progress_callback: Optional[Callable[[int, int], None]] = None,
+    review_filter: int = FILTER_RECENT,
+    day_range: int = 365,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """IUserReviewsService/GetAppReviews/v1/ から最新レビューをcursorページ送りで取得する.
 
@@ -341,6 +348,8 @@ def fetch_reviews(
         max_reviews: 取得上限件数（既定: 1500件）。
         interval_sec: リクエスト間の待機秒数（既定: 0.5秒）。
         progress_callback: 進捗通知用コールバック fn(fetched_count, max_reviews)。
+        review_filter: レビューのソート条件（既定: FILTER_RECENT。FILTER_HELPFUL 等を指定可能）。
+        day_range: review_filter が FILTER_HELPFUL のときの対象期間（1〜365日、既定: 365）。
 
     Returns:
         (正規化済みレビュー辞書のリスト, query_summary辞書)
@@ -365,9 +374,10 @@ def fetch_reviews(
                 language=language,
                 num_per_page=num_per_page,
                 cursor=cursor,
-                review_filter=FILTER_RECENT,
+                review_filter=review_filter,
                 review_type=REVIEW_TYPE_ALL,
                 purchase_type=PURCHASE_TYPE_ALL,
+                day_range=day_range,
                 max_retries=3,
             )
 
@@ -416,3 +426,34 @@ def fetch_reviews(
                 time.sleep(interval_sec)
 
     return reviews, query_summary
+
+def search_steam_games(
+    term: str,
+    language: str = "japanese",
+    country: str = "JP",
+) -> List[Dict[str, Any]]:
+    """キーワード（またはAppID）でSteamストアを検索し、候補リストを返す."""
+    if not term or not term.strip():
+        return []
+
+    with _create_session() as session:
+        data = _request_with_retry(
+            session,
+            STEAM_STORE_SEARCH_URL,
+            params={"term": term.strip(), "l": language, "cc": country},
+            max_retries=2,
+        )
+
+    results: List[Dict[str, Any]] = []
+    for item in data.get("items", []) or []:
+        app_id = str(item.get("id", ""))
+        if not app_id:
+            continue
+        results.append(
+            {
+                "app_id": app_id,
+                "name": html.unescape(item.get("name", "")),
+                "url": f"https://store.steampowered.com/app/{app_id}/",
+            }
+        )
+    return results
