@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest>=8.0
+# Used only in tests to cross-check core/evaluation.py (not a runtime dependency).
+# Keep this file ASCII-only: pip on Windows may decode it with the system code page (cp932).
+scikit-learn>=1.4

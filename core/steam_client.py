@@ -19,6 +19,10 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 import requests
 
 STEAM_APPDETAILS_URL = "https://store.steampowered.com/api/appdetails"
+# ストアの検索API（2026-11 に実際に呼び出して確認）:
+#   GET ?term=<検索語>&l=<言語>&cc=<国>  →  {"total": n, "items": [{"type": "app", "id", "name", "tiny_image", ...}]}
+#   1回で最大10件。l=japanese, cc=JP なら日本語名・英語名・略称（例: モンハン）のどれでも候補が返る
+STEAM_STORE_SEARCH_URL = "https://store.steampowered.com/api/storesearch/"
 STEAM_REVIEWS_API_URL = (
     "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/"
 )
@@ -39,6 +43,24 @@ REVIEW_TYPE_NEGATIVE = 2
 PURCHASE_TYPE_STEAM = 0
 PURCHASE_TYPE_ALL = 1
 PURCHASE_TYPE_NON_STEAM = 2
+
+# データセットのメタデータに残すための、Enum値→名前の対応
+REVIEW_FILTER_NAMES = {
+    FILTER_HELPFUL: "helpful",
+    FILTER_RECENT: "recent",
+    FILTER_UPDATED: "updated",
+    FILTER_FUNNY: "funny",
+}
+REVIEW_TYPE_NAMES = {
+    REVIEW_TYPE_ALL: "all",
+    REVIEW_TYPE_POSITIVE: "positive",
+    REVIEW_TYPE_NEGATIVE: "negative",
+}
+PURCHASE_TYPE_NAMES = {
+    PURCHASE_TYPE_STEAM: "steam",
+    PURCHASE_TYPE_ALL: "all",
+    PURCHASE_TYPE_NON_STEAM: "non_steam",
+}
 
 DEFAULT_HEADERS = {
     "User-Agent": (
@@ -62,9 +84,48 @@ AGE_GATE_COOKIES = {
 _APP_ID_URL_PATTERN = re.compile(r"/app/(\d+)(?:/|\?|$)")
 _APP_ID_DIGITS_PATTERN = re.compile(r"^\d+$")
 
+# 例外メッセージ・ログに出るURLから APIキー（key=...）を伏せるためのパターン
+_API_KEY_QUERY_PATTERN = re.compile(r"([?&]key=)[^&\s'\"#]+", re.IGNORECASE)
+
 
 class SteamAPIError(Exception):
     """Steam APIへのリクエスト失敗時に送出する例外."""
+
+
+def _mask_api_key(text: str) -> str:
+    """文字列中のURLクエリに含まれる key パラメータの値を *** に置き換える.
+
+    Args:
+        text: 例外メッセージなど、クエリ付きURLを含み得る文字列。
+
+    Returns:
+        key の値をマスクした文字列。
+    """
+    return _API_KEY_QUERY_PATTERN.sub(r"\1***", text)
+
+
+def _build_client_error_message(status_code: int, url: str, uses_api_key: bool) -> str:
+    """429以外の4xxエラーに対し、次の対処が分かるメッセージを組み立てる.
+
+    Args:
+        status_code: HTTPステータスコード（400〜499、429を除く）。
+        url: リクエスト先URL（クエリなし）。
+        uses_api_key: リクエストに STEAM_API_KEY を付与していたかどうか。
+
+    Returns:
+        UIにそのまま表示できる日本語のエラーメッセージ。
+    """
+    base = f"Steam APIがエラーを返しました (HTTP {status_code}, URL: {url})。"
+    if status_code in (401, 403):
+        if uses_api_key:
+            return (
+                base + "アクセスが拒否されました。環境変数 STEAM_API_KEY が正しいか確認するか、"
+                "STEAM_API_KEY を外して匿名で再度お試しください。"
+            )
+        return base + "アクセスが拒否されました。時間をおいて再度お試しください。"
+    if status_code == 404:
+        return base + "指定したAppIDのデータが見つかりません。URLまたはAppIDを確認してください。"
+    return base + "リクエスト内容（AppID・言語設定など）を確認してから再度お試しください。"
 
 
 def _create_session() -> requests.Session:
@@ -104,6 +165,61 @@ def extract_app_id(url_or_id: str) -> Optional[str]:
     return None
 
 
+def search_store(
+    term: str,
+    language: str = "japanese",
+    country: str = "JP",
+    limit: int = 10,
+) -> List[Dict[str, Any]]:
+    """ゲーム名でSteamストアを検索し、候補を返す（日本語名・英語名どちらでも可）.
+
+    Args:
+        term: 検索語（ゲーム名）。
+        language: 表示言語（既定 "japanese"。候補名がこの言語で返る）。
+        country: 国コード（価格表示の地域。既定 "JP"）。
+        limit: 返す最大件数（API の上限は10件）。
+
+    Returns:
+        {"app_id", "name", "image", "header_image", "price"} の辞書のリスト。
+        ゲーム本体（type="app"）だけを返す。該当なしなら空リスト。
+
+    Raises:
+        SteamAPIError: 検索APIの呼び出しに失敗した場合。
+    """
+    term = (term or "").strip()
+    if not term:
+        return []
+    with _create_session() as session:
+        data = _request_with_retry(
+            session,
+            STEAM_STORE_SEARCH_URL,
+            params={"term": term, "l": language, "cc": country},
+            max_retries=2,
+        )
+    results: List[Dict[str, Any]] = []
+    for item in data.get("items", []) or []:
+        if not isinstance(item, dict) or item.get("type") != "app" or item.get("id") is None:
+            continue
+        app_id = str(item["id"])
+        price = item.get("price") or {}
+        final = price.get("final")
+        currency = price.get("currency", "")
+        price_text = (
+            f"{final / 100:,.0f} {currency}" if isinstance(final, (int, float)) and currency == "JPY"
+            else (f"{final / 100:,.2f} {currency}" if isinstance(final, (int, float)) else "無料 / 価格情報なし")
+        )
+        results.append({
+            "app_id": app_id,
+            "name": item.get("name") or f"Steam App {app_id}",
+            "image": item.get("tiny_image") or "",
+            "header_image": STEAM_HEADER_CDN_URL.format(app_id=app_id),
+            "price": price_text,
+        })
+        if len(results) >= limit:
+            break
+    return results
+
+
 def _request_with_retry(
     session: requests.Session,
     url: str,
@@ -112,8 +228,27 @@ def _request_with_retry(
     max_retries: int = 3,
     base_backoff: float = 1.5,
 ) -> Dict[str, Any]:
-    """429/5xxや空レスポンス・一時的な通信エラーに対してリトライ付きでJSONを取得する."""
+    """429/5xxや空レスポンス・一時的な通信エラーに対してリトライ付きでJSONを取得する.
+
+    429以外の4xxはリトライしても結果が変わらないため即座に失敗させる。
+    例外メッセージに含まれるURLの key パラメータは *** にマスクする。
+
+    Args:
+        session: 共通ヘッダー・Cookie設定済みのSession。
+        url: リクエスト先URL（クエリなし）。
+        params: クエリパラメータ。STEAM_API_KEY を使う場合は "key" を含む。
+        timeout: 1リクエストあたりのタイムアウト秒数。
+        max_retries: 初回を除く最大リトライ回数。
+        base_backoff: 指数バックオフの基準秒数。
+
+    Returns:
+        レスポンスJSON（dict）。
+
+    Raises:
+        SteamAPIError: リトライしても取得できない場合、または429以外の4xxの場合。
+    """
     last_error: Optional[Exception] = None
+    uses_api_key = bool(params.get("key"))
 
     for attempt in range(max_retries + 1):
         try:
@@ -135,6 +270,12 @@ def _request_with_retry(
                     continue
                 raise SteamAPIError(
                     f"Steam APIがエラーを返しました (HTTP {response.status_code}, URL: {url})"
+                )
+
+            # 429以外の4xxはリトライしても改善しないため即座に失敗させる
+            if 400 <= response.status_code < 500:
+                raise SteamAPIError(
+                    _build_client_error_message(response.status_code, url, uses_api_key)
                 )
 
             response.raise_for_status()
@@ -179,9 +320,15 @@ def _request_with_retry(
                 wait_sec = base_backoff * (2 ** attempt)
                 time.sleep(min(wait_sec, 15.0))
                 continue
-            raise SteamAPIError(f"Steam APIへの接続に失敗しました ({url}): {exc}") from exc
+            # requests の例外文字列にはクエリ付きURL（key=...）が入るためマスクする。
+            # 元例外を __cause__ に残すとトレースバック経由でキーが漏れるため from None で切る
+            raise SteamAPIError(
+                f"Steam APIへの接続に失敗しました ({url}): {_mask_api_key(str(exc))}"
+            ) from None
 
-    raise SteamAPIError(f"Steam APIのリクエストに失敗しました ({url}): {last_error}")
+    raise SteamAPIError(
+        f"Steam APIのリクエストに失敗しました ({url}): {_mask_api_key(str(last_error))}"
+    )
 
 
 def _call_get_app_reviews(
@@ -323,12 +470,106 @@ def fetch_app_details(app_id: str, language: str = "japanese") -> Dict[str, Any]
     }
 
 
+# ---------------------------------------------------------------------------
+# レビュー1件の正規化
+# ---------------------------------------------------------------------------
+def _to_int_or_none(value: Any) -> Optional[int]:
+    """int に変換する。欠損・変換不能なら None（0 と「データなし」を区別するため）."""
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _to_float_or_none(value: Any) -> Optional[float]:
+    """float に変換する。旧APIでは文字列で返る値もあるため文字列も受け付ける."""
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _to_bool_or_none(value: Any) -> Optional[bool]:
+    """bool に変換する。欠損なら None."""
+    if value is None:
+        return None
+    return bool(value)
+
+
+def _minutes_to_hours(minutes: Optional[int]) -> Optional[float]:
+    """分を時間（小数第1位）に換算する。欠損なら None."""
+    if minutes is None:
+        return None
+    return round(minutes / 60.0, 1)
+
+
+def normalize_review(item: Dict[str, Any], default_language: str = "") -> Dict[str, Any]:
+    """GetAppReviews/v1 のレビュー1件を、分析用のフラットな辞書に正規化する.
+
+    研究データの匿名性のため author.steamid は保持しない。
+    既存キー（review, voted_up, playtime_forever_hours など）は従来どおりの型・既定値を保ち、
+    追加フィールドはAPIに値がない場合 None とする（0 と「データなし」を区別するため）。
+
+    Args:
+        item: APIレスポンスの reviews 配列の1要素。
+        default_language: item に language がない場合に使う言語。
+
+    Returns:
+        正規化済みレビュー辞書。プレイ時間は分（playtime_*）と時間（playtime_*_hours）の両方を持つ。
+    """
+    author = item.get("author", {}) or {}
+
+    playtime_forever = _to_int_or_none(author.get("playtime_forever"))
+    playtime_at_review = _to_int_or_none(author.get("playtime_at_review"))
+    playtime_last_two_weeks = _to_int_or_none(author.get("playtime_last_two_weeks"))
+    developer_response = item.get("developer_response")
+
+    return {
+        # ---- 既存キー（名前・型・既定値を変えない） ----
+        "recommendationid": str(item.get("recommendationid", "")),
+        "review": (item.get("review") or "").strip(),
+        "voted_up": bool(item.get("voted_up", False)),
+        "timestamp_created": int(item.get("timestamp_created", 0)),
+        "playtime_forever_hours": round(float(playtime_forever or 0) / 60.0, 1),
+        "votes_up": int(item.get("votes_up", 0)),
+        "language": item.get("language", default_language),
+        # ---- 追加: レビュー投稿者のプレイ状況（分 / 時間） ----
+        "playtime_forever": playtime_forever,
+        "playtime_at_review": playtime_at_review,
+        "playtime_at_review_hours": _minutes_to_hours(playtime_at_review),
+        "playtime_last_two_weeks": playtime_last_two_weeks,
+        "playtime_last_two_weeks_hours": _minutes_to_hours(playtime_last_two_weeks),
+        "author_num_reviews": _to_int_or_none(author.get("num_reviews")),
+        # ---- 追加: レビューのメタデータ ----
+        "timestamp_updated": _to_int_or_none(item.get("timestamp_updated")),
+        "votes_funny": _to_int_or_none(item.get("votes_funny")),
+        "weighted_vote_score": _to_float_or_none(item.get("weighted_vote_score")),
+        "comment_count": _to_int_or_none(item.get("comment_count")),
+        "steam_purchase": _to_bool_or_none(item.get("steam_purchase")),
+        "received_for_free": _to_bool_or_none(item.get("received_for_free")),
+        "written_during_early_access": _to_bool_or_none(
+            item.get("written_during_early_access")
+        ),
+        "primarily_steam_deck": _to_bool_or_none(item.get("primarily_steam_deck")),
+        # developer_response は返信があるレビューにだけ含まれるため、キーの有無で判定する
+        "has_developer_response": bool(developer_response),
+    }
+
+
 def fetch_reviews(
     app_id: str,
     language: str = "japanese",
     max_reviews: int = 1500,
     interval_sec: float = 0.5,
     progress_callback: Optional[Callable[[int, int], None]] = None,
+    partial_callback: Optional[Callable[[List[Dict[str, Any]]], None]] = None,
+    review_filter: int = FILTER_RECENT,
+    review_type: int = REVIEW_TYPE_ALL,
+    purchase_type: int = PURCHASE_TYPE_ALL,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """IUserReviewsService/GetAppReviews/v1/ から最新レビューをcursorページ送りで取得する.
 
@@ -340,7 +581,12 @@ def fetch_reviews(
         language: 取得言語（既定: "japanese"。全言語は "all"）。
         max_reviews: 取得上限件数（既定: 1500件）。
         interval_sec: リクエスト間の待機秒数（既定: 0.5秒）。
-        progress_callback: 進捗通知用コールバック fn(fetched_count, max_reviews)。
+        progress_callback: 進捗通知用コールバック fn(fetched_count, max_reviews)。1ページ（最大100件）ごとに呼ぶ。
+        partial_callback: 1ページごとに、それまでに取得したレビューのリスト（コピー）を渡すコールバック。
+            取得途中の暫定グラフの表示に使う。
+        review_filter: 並び順（既定: FILTER_RECENT＝新しい順）。
+        review_type: 好評/不評の絞り込み（既定: REVIEW_TYPE_ALL）。
+        purchase_type: 購入経路の絞り込み（既定: PURCHASE_TYPE_ALL）。
 
     Returns:
         (正規化済みレビュー辞書のリスト, query_summary辞書)
@@ -365,9 +611,9 @@ def fetch_reviews(
                 language=language,
                 num_per_page=num_per_page,
                 cursor=cursor,
-                review_filter=FILTER_RECENT,
-                review_type=REVIEW_TYPE_ALL,
-                purchase_type=PURCHASE_TYPE_ALL,
+                review_filter=review_filter,
+                review_type=review_type,
+                purchase_type=purchase_type,
                 max_retries=3,
             )
 
@@ -385,20 +631,7 @@ def fetch_reviews(
                     continue
                 seen_ids.add(rec_id)
 
-                author = item.get("author", {}) or {}
-                reviews.append(
-                    {
-                        "recommendationid": rec_id,
-                        "review": (item.get("review") or "").strip(),
-                        "voted_up": bool(item.get("voted_up", False)),
-                        "timestamp_created": int(item.get("timestamp_created", 0)),
-                        "playtime_forever_hours": round(
-                            float(author.get("playtime_forever", 0)) / 60.0, 1
-                        ),
-                        "votes_up": int(item.get("votes_up", 0)),
-                        "language": item.get("language", language),
-                    }
-                )
+                reviews.append(normalize_review(item, default_language=language))
                 added_in_page += 1
                 if len(reviews) >= max_reviews:
                     break
@@ -406,6 +639,8 @@ def fetch_reviews(
             page_count += 1
             if progress_callback is not None:
                 progress_callback(len(reviews), max_reviews)
+            if partial_callback is not None:
+                partial_callback(list(reviews))
 
             next_cursor = resp_data.get("cursor")
             if not next_cursor or next_cursor == cursor or added_in_page == 0:

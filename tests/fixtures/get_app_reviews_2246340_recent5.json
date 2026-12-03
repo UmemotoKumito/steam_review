@@ -1,0 +1,141 @@
+{
+  "response": {
+    "query_summary": {
+      "num_reviews": 5,
+      "review_score": 4,
+      "review_score_desc": "Mostly Negative",
+      "total_positive": 6260,
+      "total_negative": 13725,
+      "total_reviews": 19985
+    },
+    "reviews": [
+      {
+        "recommendationid": "241892188",
+        "author": {
+          "steamid": "76561190000000001",
+          "num_reviews": 1,
+          "playtime_forever": 2612,
+          "playtime_last_two_weeks": 2612,
+          "playtime_at_review": 2612,
+          "last_played": 1795623218
+        },
+        "language": "japanese",
+        "review": "​【発売初期の低評価だけで判断するのはもったいない完成度】\n​発売直後はPC版の最適化不足やボリューム不足を指摘する声もありましたが、その後の複数回のアップデート（CPU/GPU負荷軽減パッチ、追加モンスターやエンドコンテンツの実装など）により状況は大きく改善しています。\n​動作の安定化： 発売初期に問題だった瞬間的なカクつき（フレーム落ち）が大幅に軽減され、推奨スペック以上の環境であれば快適に狩猟を楽しめます。\n​ボリューム・やり込みの拡充： アップデートによる追加モンスターの実装や武器強化（アーティア武器の拡張など）の整備により、クリア後のやり込み要素もしっかり充実しました。\n​アクションとテンポの良さ： 新要素「集中モード」「傷口破壊」による攻めの爽快感に加え、拠点からフィールドへのシームレスな移行で狩りのストレス要素が徹底的に削ぎ落とされています。\n​過去のレビューの数字だけで敬遠している人にこそ、アップデート後の環境でぜひ触れてほしい一作です。",
+        "timestamp_created": 1795667740,
+        "timestamp_updated": 1795667740,
+        "voted_up": true,
+        "votes_up": 0,
+        "votes_funny": 0,
+        "weighted_vote_score": 0.5,
+        "comment_count": 0,
+        "steam_purchase": true,
+        "received_for_free": false,
+        "written_during_early_access": false,
+        "primarily_steam_deck": false,
+        "refunded": false
+      },
+      {
+        "recommendationid": "241773957",
+        "author": {
+          "steamid": "76561190000000002",
+          "num_reviews": 3,
+          "playtime_forever": 15503,
+          "playtime_last_two_weeks": 0,
+          "playtime_at_review": 15503,
+          "last_played": 1790362640
+        },
+        "language": "japanese",
+        "review": "なんだかんだで面白い",
+        "timestamp_created": 1795628035,
+        "timestamp_updated": 1795628035,
+        "voted_up": true,
+        "votes_up": 1,
+        "votes_funny": 0,
+        "weighted_vote_score": 0.5,
+        "comment_count": 0,
+        "steam_purchase": true,
+        "received_for_free": false,
+        "written_during_early_access": false,
+        "primarily_steam_deck": false,
+        "refunded": false
+      },
+      {
+        "recommendationid": "241739367",
+        "author": {
+          "steamid": "76561190000000003",
+          "num_reviews": 1,
+          "playtime_forever": 31157,
+          "playtime_last_two_weeks": 1045,
+          "playtime_at_review": 31157,
+          "last_played": 1795619925
+        },
+        "language": "japanese",
+        "review": "友人とわちゃわちゃしながら遊ぶと楽しいゲーム",
+        "timestamp_created": 1795620437,
+        "timestamp_updated": 1795620437,
+        "voted_up": true,
+        "votes_up": 1,
+        "votes_funny": 0,
+        "weighted_vote_score": 0.5,
+        "comment_count": 0,
+        "steam_purchase": true,
+        "received_for_free": false,
+        "written_during_early_access": false,
+        "primarily_steam_deck": false,
+        "refunded": false
+      },
+      {
+        "recommendationid": "241739207",
+        "author": {
+          "steamid": "76561190000000004",
+          "num_reviews": 1,
+          "playtime_forever": 8889,
+          "playtime_last_two_weeks": 313,
+          "playtime_at_review": 8889,
+          "last_played": 1795109883
+        },
+        "language": "japanese",
+        "review": "普通におもろいテンポがいい、アイテム確定だけやめてくれれば",
+        "timestamp_created": 1795620397,
+        "timestamp_updated": 1795620397,
+        "voted_up": true,
+        "votes_up": 1,
+        "votes_funny": 0,
+        "weighted_vote_score": 0.5,
+        "comment_count": 0,
+        "steam_purchase": true,
+        "received_for_free": false,
+        "written_during_early_access": false,
+        "primarily_steam_deck": false,
+        "refunded": false
+      },
+      {
+        "recommendationid": "241735496",
+        "author": {
+          "steamid": "76561190000000005",
+          "num_reviews": 1,
+          "playtime_forever": 9358,
+          "playtime_last_two_weeks": 0,
+          "playtime_at_review": 9358,
+          "last_played": 1792332142
+        },
+        "language": "japanese",
+        "review": "a",
+        "timestamp_created": 1795619657,
+        "timestamp_updated": 1795619657,
+        "voted_up": true,
+        "votes_up": 1,
+        "votes_funny": 0,
+        "weighted_vote_score": 0.5,
+        "comment_count": 0,
+        "steam_purchase": true,
+        "received_for_free": false,
+        "written_during_early_access": false,
+        "primarily_steam_deck": false,
+        "refunded": false
+      }
+    ],
+    "cursor": "AoJ40rLRiaIDePSSmgc=",
+    "total_matching": 19986
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "response": {
+    "query_summary": {
+      "num_reviews": 84
+    },
+    "reviews": [
+      {
+        "recommendationid": "239976307",
+        "author": {
+          "steamid": "76561190000000001",
+          "num_reviews": 15,
+          "playtime_forever": 2071,
+          "playtime_last_two_weeks": 0,
+          "playtime_at_review": 2071,
+          "deck_playtime_at_review": 2071,
+          "last_played": 1732824564
+        },
+        "language": "english",
+        "review": "I wanted to like this game. And for a while I did.\n\nThe core gameplay loop of catching fish to stock your restaurant is solid, but the game doesn't want to just do that. It keeps expanding and adding more and more layers and minigames until the core loop got buried under so much other junk that I just...stopped.\n\nI guess I got my money's worth because it's not an expensive game and I bought it on sale, but I wouldn't recommend it unless your tolerance for scope creep and content bloat is higher than mine.",
+        "timestamp_created": 1794440309,
+        "timestamp_updated": 1794440309,
+        "voted_up": false,
+        "votes_up": 5,
+        "votes_funny": 0,
+        "weighted_vote_score": 0.5131350159645081,
+        "comment_count": 1,
+        "steam_purchase": true,
+        "received_for_free": false,
+        "written_during_early_access": false,
+        "primarily_steam_deck": true,
+        "refunded": false
+      },
+      {
+        "recommendationid": "239389866",
+        "author": {
+          "steamid": "76561190000000002",
+          "num_reviews": 5,
+          "playtime_forever": 4949,
+          "playtime_last_two_weeks": 0,
+          "playtime_at_review": 4949,
+          "deck_playtime_at_review": 2521,
+          "last_played": 1793825795
+        },
+        "language": "german",
+        "review": "Nettes Casual Game, aber leider technisch ziemlich verbesserungswürdig. Die Glitches wären ja noch in Ordnung, aber jetzt hat es mir den savegame gelöscht/zerschossen. Sorry, das geht gar nicht.",
+        "timestamp_created": 1793826772,
+        "timestamp_updated": 1793826772,
+        "voted_up": false,
+        "votes_up": 0,
+        "votes_funny": 0,
+        "weighted_vote_score": 0.5,
+        "comment_count": 0,
+        "steam_purchase": false,
+        "received_for_free": false,
+        "written_during_early_access": false,
+        "developer_response": "Hello Diver,\n\nThank you for playing Dave the Diver and for sharing your honest feedback.\n\nWe're glad to hear that you enjoyed the casual gameplay, but we're truly sorry about the glitches you encountered, especially the loss of your save data. We understand how frustrating it must be to lose your hard-earned progress.\n\nCould you please reach out to us through the #help-center channel on our official Discord server?\n\nhttps://discord.gg/davethediver\n\nPlease include the events leading up to the issue. We'd like to investigate the issue further and see what we can do to help.\n\nThank you.",
+        "timestamp_dev_responded": 1793854044,
+        "primarily_steam_deck": true,
+        "refunded": false
+      },
+      {
+        "recommendationid": "240588564",
+        "author": {
+          "steamid": "76561190000000003",
+          "num_reviews": 17,
+          "playtime_forever": 16252,
+          "playtime_last_two_weeks": 1,
+          "playtime_at_review": 16252,
+          "last_played": 1795115281
+        },
+        "language": "schinese",
+        "review": "先说差评点：\r\nDLC成就后面才更新，导致游戏一登录成就全部自己跳完了。",
+        "timestamp_created": 1795115379,
+        "timestamp_updated": 1795115379,
+        "voted_up": false,
+        "votes_up": 0,
+        "votes_funny": 0,
+        "weighted_vote_score": 0.4761904776096344,
+        "comment_count": 0,
+        "steam_purchase": false,
+        "received_for_free": false,
+        "written_during_early_access": false,
+        "developer_response": "您好，\n \n《丛林》DLC的成就突然新增，可能让您感到困惑，我们深表歉意。\n \nDLC成就是在近期Steam成就系统更新后才新增的。[URL=https://store.steampowered.com/news/app/593110/view/710037059469839141]（Steam 成就集合现已进入测试阶段）[/URL]\n \n因此，如果您之前已经游玩过DLC，登录游戏后，系统会根据原有的游戏进度，将已满足条件的成就一次性解锁并显示。\n \n还请您多多谅解。\n感谢您的理解与支持。",
+        "timestamp_dev_responded": 1795160676,
+        "primarily_steam_deck": false,
+        "refunded": false,
+        "hardware": {
+          "os": "Windows 10",
+          "cpu_name": "AMD Ryzen 7 9700X 8-Core Processor             ",
+          "adapter_description": "NVIDIA GeForce RTX 5080",
+          "system_ram": "31911",
+          "vram_size": 15977
+        }
+      }
+    ],
+    "cursor": "AoMFQGQAAAAAAAAFP+AAAAAAAABxlYCQBw=="
+  }
+}

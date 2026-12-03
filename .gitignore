@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 仮想環境
+.venv/
+
+# 認証情報（APIキー）。見本は .streamlit/secrets.toml.example
+.streamlit/secrets.toml
+
+# ラベル付けページの自動保存（担当者ごとの正解ラベル。共有はCSVのダウンロード/アップロードで行う）
+annotations/
