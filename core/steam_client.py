@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """Steam Store / Review API クライアントモジュール.
 
 URLからのAppID抽出、ゲーム基本情報の取得、最新レビューの逐次取得を担当する。
@@ -8,7 +10,6 @@ Note:
     レビュー取得には公式後継APIである IUserReviewsService/GetAppReviews/v1/ を使用する。
 """
 
-from __future__ import annotations
 
 import html
 import json
