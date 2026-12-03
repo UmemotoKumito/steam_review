@@ -1,3 +1,4 @@
+from __future__ import annotations
 # -*- coding: utf-8 -*-
 """pipeline.ipynb
 
@@ -9,7 +10,6 @@ Original file is located at
 
 """レビュー要約のキャッシュ分岐およびパイプライン実行モジュール."""
 
-from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any, Dict, Optional
