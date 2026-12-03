@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # -*- coding: utf-8 -*-
 """secrets_helper.ipynb
 
@@ -9,7 +11,6 @@ Original file is located at
 
 """認証情報のマルチ環境解決ヘルパー (Streamlit / Google Colab / 環境変数)."""
 
-from __future__ import annotations
 
 import os
 from typing import Optional
