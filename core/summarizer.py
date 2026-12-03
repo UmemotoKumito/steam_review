@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # -*- coding: utf-8 -*-
 """summarizer.ipynb
 
@@ -9,7 +11,6 @@ Original file is located at
 
 """Claude API を用いた Steam レビューの一括カテゴリ要約モジュール."""
 
-from __future__ import annotations
 
 import re
 from pathlib import Path
