@@ -17,7 +17,7 @@ from typing import Any, Dict, Optional
 
 import pandas as pd
 
-from core.summarizer import (
+from core.claude_summarizer import (
     DEFAULT_MAX_REVIEWS_TO_LOAD,
     ReviewsInput,
     summarize_reviews,

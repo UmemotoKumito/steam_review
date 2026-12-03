@@ -21,12 +21,9 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 import requests
 
 STEAM_APPDETAILS_URL = "https://store.steampowered.com/api/appdetails"
-<<<<<<< HEAD
 # ストアの検索API（2026-11 に実際に呼び出して確認）:
 #   GET ?term=<検索語>&l=<言語>&cc=<国>  →  {"total": n, "items": [{"type": "app", "id", "name", "tiny_image", ...}]}
 #   1回で最大10件。l=japanese, cc=JP なら日本語名・英語名・略称（例: モンハン）のどれでも候補が返る
-=======
->>>>>>> 439e9bcf01b3b1cf14e191660259bebba5a285b8
 STEAM_STORE_SEARCH_URL = "https://store.steampowered.com/api/storesearch/"
 STEAM_REVIEWS_API_URL = (
     "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/"
@@ -574,15 +571,11 @@ def fetch_reviews(
     max_reviews: int = 1500,
     interval_sec: float = 0.5,
     progress_callback: Optional[Callable[[int, int], None]] = None,
-<<<<<<< HEAD
     partial_callback: Optional[Callable[[List[Dict[str, Any]]], None]] = None,
     review_filter: int = FILTER_RECENT,
     review_type: int = REVIEW_TYPE_ALL,
     purchase_type: int = PURCHASE_TYPE_ALL,
-=======
-    review_filter: int = FILTER_RECENT,
     day_range: int = 365,
->>>>>>> 439e9bcf01b3b1cf14e191660259bebba5a285b8
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """IUserReviewsService/GetAppReviews/v1/ から最新レビューをcursorページ送りで取得する.
 
@@ -594,18 +587,13 @@ def fetch_reviews(
         language: 取得言語（既定: "japanese"。全言語は "all"）。
         max_reviews: 取得上限件数（既定: 1500件）。
         interval_sec: リクエスト間の待機秒数（既定: 0.5秒）。
-<<<<<<< HEAD
         progress_callback: 進捗通知用コールバック fn(fetched_count, max_reviews)。1ページ（最大100件）ごとに呼ぶ。
         partial_callback: 1ページごとに、それまでに取得したレビューのリスト（コピー）を渡すコールバック。
             取得途中の暫定グラフの表示に使う。
         review_filter: 並び順（既定: FILTER_RECENT＝新しい順）。
         review_type: 好評/不評の絞り込み（既定: REVIEW_TYPE_ALL）。
         purchase_type: 購入経路の絞り込み（既定: PURCHASE_TYPE_ALL）。
-=======
-        progress_callback: 進捗通知用コールバック fn(fetched_count, max_reviews)。
-        review_filter: レビューのソート条件（既定: FILTER_RECENT。FILTER_HELPFUL 等を指定可能）。
         day_range: review_filter が FILTER_HELPFUL のときの対象期間（1〜365日、既定: 365）。
->>>>>>> 439e9bcf01b3b1cf14e191660259bebba5a285b8
 
     Returns:
         (正規化済みレビュー辞書のリスト, query_summary辞書)
@@ -631,14 +619,9 @@ def fetch_reviews(
                 num_per_page=num_per_page,
                 cursor=cursor,
                 review_filter=review_filter,
-<<<<<<< HEAD
                 review_type=review_type,
                 purchase_type=purchase_type,
-=======
-                review_type=REVIEW_TYPE_ALL,
-                purchase_type=PURCHASE_TYPE_ALL,
                 day_range=day_range,
->>>>>>> 439e9bcf01b3b1cf14e191660259bebba5a285b8
                 max_retries=3,
             )
 
