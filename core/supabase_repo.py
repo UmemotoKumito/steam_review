@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # -*- coding: utf-8 -*-
 """supabase_repo.ipynb
 
@@ -9,7 +11,6 @@ Original file is located at
 
 """Supabase への要約データ保存・取得リポジトリ."""
 
-from __future__ import annotations
 
 import json
 from pathlib import Path
